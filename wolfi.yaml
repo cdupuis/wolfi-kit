@@ -1,0 +1,49 @@
+# syntax=docker.io/docker/sandbox-kit:3.0.0-m.14@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+schemaVersion: "3"
+kind: workload
+displayName: Wolfi shell
+description: A Wolfi shell workload with bash, git, curl, jq, OpenSSL, and sudo.
+sourceUrl: https://github.com/cdupuis/wolfi-kit
+version: "0.1.0"
+
+# Versions come from the packages that own these commands, rather than
+# from this kit's release number. No Debian package names constrain users.
+providesFrom:
+  bash: /bin/bash
+  git: /usr/bin/git
+  curl: /usr/bin/curl
+  jq: /usr/bin/jq
+  sudo: /usr/bin/sudo
+  apk: /sbin/apk
+  openssl: /usr/bin/openssl
+
+capabilities:
+  # The runtime honors the declared user and launches bash separately
+  # from its own idle process.
+  - type: com.docker.sandbox/sbx@1
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - packages.wolfi.dev
+
+  # Offer both context versions while runtimes migrate. Select one.
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config: &agent-context
+      filename: AGENTS.md
+      content: |
+        This is a Wolfi Linux shell workload using glibc and apk.
+        Bash, git, curl, jq, OpenSSL, sudo, and CA certificates are
+        installed, with coreutils, findutils, tar, gzip, xz, and unzip.
+        Run `sudo apk add --no-cache <package>` to install more tools.
+        The agent user has uid and gid 1000 and passwordless sudo.
+        Append shell exports to /etc/sandbox-persistent.sh to make them
+        available in later bash invocations. Keep shell completions out
+        of that file because noninteractive shells source it too.
+        Agent mixins supply their own credentials and network grants.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context
