@@ -6,8 +6,9 @@ FROM cgr.dev/chainguard/wolfi-base@sha256:37b0731176b66bf79b928f00b7f0c650d18c63
 USER root
 # Use the Wolfi community repository rather than depending on a vendor's
 # package mirror. Its signing key already ships in wolfi-base.
+# The Node runtime bundled by ACP mixins also needs libstdc++.
 RUN printf '%s\n' 'https://packages.wolfi.dev/os' > /etc/apk/repositories \
-    && apk add --no-cache bash ca-certificates coreutils curl findutils git gzip jq openssl sudo gnutar unzip xz \
+    && apk add --no-cache bash ca-certificates coreutils curl findutils git gzip jq libstdc++ openssl sudo gnutar unzip xz \
     && addgroup -g 1000 agent \
     && adduser -D -u 1000 -G agent -h /home/agent -s /bin/bash agent \
     && mkdir -p /etc/sudoers.d /etc/profile.d /workspace \
